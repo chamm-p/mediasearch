@@ -2666,7 +2666,8 @@ function toggleFullscreen() {
 // ---- Video-Abspielmodus (V / Klick auf Video) ----
 // EIN mpv mit Playlist; Tasten in mpv (Default, aenderbar in config.toml
 // [player]): c = weiter, f = Favorit + weiter, z = zurueck, q/Esc = Ende.
-// Liste = Auswahl (falls Videos ausgewaehlt) sonst die aktuelle Suche.
+// Liste = Auswahl (falls Videos ausgewaehlt, immer zufaellig gemischt)
+// sonst die aktuelle Suche (in deren Sortierung).
 async function startVideoShow(startItem) {
   let ids = null;
   const selVids = [...selected.values()].filter(r => r.type === "video");
@@ -2677,7 +2678,8 @@ async function startVideoShow(startItem) {
     // ohne Klick: beim ersten Video der aktuellen Seite beginnen
     startItem = results.find(r => r.type === "video") || null;
   }
-  if (!startItem && ids) startItem = selVids[0];
+  // Selektion + V ohne Klick: kein Startvideo vorgeben -> Server mischt
+  // die Auswahl zufaellig und beginnt beim ersten der gemischten Liste.
   const body = {
     ids: ids || [],
     q: $("#q").value, order: $("#order").value,

@@ -1958,7 +1958,7 @@ def api_viewstamp() -> dict:
 @app.post("/api/vslideshow")
 def api_vslideshow(payload: dict) -> dict:
     """Startet den Video-Abspielmodus.
-    payload: {ids?: [int] (Selektion, Reihenfolge bleibt),
+    payload: {ids?: [int] (Selektion, wird zufaellig gemischt),
               q, order, seen, min_watch (aktuelle Suche, wenn keine ids),
               start_id?: int (dieses Video zuerst; sonst das erste)}"""
     root = require_root()
@@ -1972,7 +1972,13 @@ def api_vslideshow(payload: dict) -> dict:
                 f"SELECT id FROM files WHERE type='video' AND id IN ({ph})", sel)}
         finally:
             conn.close()
-        ids = [i for i in sel if i in vids]
+        # Selektion immer zufaellig - unabhaengig von der Sortierung im Grid
+        # (geklicktes Startvideo kommt unten trotzdem an Position 0)
+        ids = list(dict.fromkeys(i for i in sel if i in vids))
+        random.shuffle(ids)
+        if start_id in ids:
+            ids.remove(start_id)
+            ids.insert(0, start_id)
     else:
         res = api_search_ids(q=str(payload.get("q") or ""), type="video",
                              order=str(payload.get("order") or "path"),
