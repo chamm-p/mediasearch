@@ -1960,6 +1960,7 @@ def api_vslideshow(payload: dict) -> dict:
     """Startet den Video-Abspielmodus.
     payload: {ids?: [int] (Selektion, wird zufaellig gemischt),
               q, order, seen, min_watch (aktuelle Suche, wenn keine ids),
+              shuffle?: bool (auch die Suchtreffer zufaellig mischen; V-Taste),
               start_id?: int (dieses Video zuerst; sonst das erste)}"""
     root = require_root()
     start_id = int(payload.get("start_id") or 0)
@@ -1986,6 +1987,12 @@ def api_vslideshow(payload: dict) -> dict:
                              min_watch=float(payload.get("min_watch") or 0),
                              max_results=200000)
         ids = [it["id"] for it in res.get("items", [])]
+        if payload.get("shuffle"):
+            # V-Taste: Suchtreffer zufaellig, unabhaengig von der Sortierung
+            random.shuffle(ids)
+            if start_id in ids:
+                ids.remove(start_id)
+                ids.insert(0, start_id)
     if start_id and start_id not in ids:
         ids.insert(0, start_id)          # geklicktes Video immer dabei
     if not ids:
